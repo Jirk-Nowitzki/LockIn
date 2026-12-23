@@ -18,4 +18,11 @@ In the repository on GitHub, open **Settings > Pages**, choose **Deploy from a b
 
 ## Where your data is saved
 
-Entries are saved in the browser you use, with `localStorage`. They are never added to this repository. They do not sync between devices, and clearing your browser's site data erases them.
+With `config.js` empty, entries are saved only in the browser you use. They do not sync, and clearing your browser's site data erases them.
+
+To sync between devices, use [Supabase](https://supabase.com):
+
+1. Create a project.
+2. In the SQL Editor, run `schema.sql` once.
+3. In Authentication > URL Configuration, set the Site URL to your site's address and add the same address to the Redirect URLs.
+4. Put the project URL and the **publishable** key in `config.js`. That key is meant to be public, because the rules in `schema.sql` limit each person to their own rows. Never add a secret key to this repository.

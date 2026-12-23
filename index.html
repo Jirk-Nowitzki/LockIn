@@ -34,7 +34,7 @@ button.go{background:var(--met);color:var(--on)}button.txt{background:none;paddi
 </style>
 <div id="bar"><div class="in"><button id="pd" aria-label="Previous day">← <span class="w">Previous day</span></button><div><h1 id="dt"></h1><span id="rel"></span></div><button id="nd" aria-label="Next day"><span class="w">Next day</span> →</button></div></div>
 <div class="in"><div id="wk" aria-label="This week"></div>
-<div class="row sp meta"><p id="save" class="soft" role="status">Loading your planner…</p><button id="today">Back to today</button></div></div>
+<div class="row sp meta"><p id="save" class="soft" role="status">Loading your planner…</p><div class="row"><button id="today">Back to today</button><button id="imp" hidden>Copy this browser's entries to my account</button><button id="si" class="go" hidden>Sign in</button><button id="so" class="txt" hidden>Sign out</button></div></div></div>
 <style>
 #fs{border:0;margin:0 auto;padding-block:16px 0;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:22px}
@@ -97,7 +97,7 @@ textarea{min-height:120px;resize:vertical;display:block}
 <section class="in" style="padding-block:32px 56px"><h2><label for="q">Find a note or plan</label></h2><input id="q" type="search" placeholder="Search every day" style="margin-top:12px;max-width:520px"><div id="res"></div></section>
 <style>
 dialog{border:0;border-radius:20px;padding:22px;width:min(460px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#24372a99}
-#gf{display:grid;gap:12px;margin-top:12px}#gf label{display:grid;gap:4px}#ps{gap:6px;margin-top:12px}#ps button{padding:6px 12px}
+#gf{display:grid;gap:12px;margin-top:12px}#gf label,#af label{display:grid;gap:4px}#ps{gap:6px;margin-top:12px}#ps button{padding:6px 12px}
 #tar{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
 #toast{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;translate:-50%;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 18px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px)}#toast button{background:var(--bg);color:var(--ink)}
 </style>
@@ -107,7 +107,9 @@ dialog{border:0;border-radius:20px;padding:22px;width:min(460px,calc(100vw - 24p
 <label>How you track it<select id="gk"><option value="num">A number</option><option value="check">Done or not done</option></select></label>
 <div id="tar"><label>Aim for<select id="gd"><option value="min">At least</option><option value="max">At most</option></select></label><label>Target<input id="gt" type="number" min="0" step="any" inputmode="decimal"></label><label>Unit<input id="gu" maxlength="12" placeholder="hours"></label></div>
 <div class="row"><button class="go">Save goal</button><button type="button" id="gc">Cancel</button><button type="button" id="gx" class="txt">Remove goal</button></div></form></dialog>
+<dialog id="ad" aria-labelledby="ah"><h2 id="ah">Sign in to LockIn</h2><form id="af" style="display:grid;gap:12px;margin-top:12px"><label id="al">Email<input id="ae" type="email" required autocomplete="email"></label><label>Password<input id="ap" type="password" required minlength="8" autocomplete="current-password"></label><p id="am" role="status"></p><div class="row"><button id="ag" class="go">Sign in</button><button type="button" id="an">Create account</button><button type="button" id="ar" class="txt">Forgot password</button></div></form></dialog>
 <div id="toast" role="status" hidden><span id="tm"></span><button id="tu">Undo</button></div>
+<script src="config.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -119,10 +121,10 @@ let sel=now(),ym=sel.slice(0,7),base=null,ready=false,editE=null,editG=null,undo
 const PRE=[['Screen time','day','num','max',2,'hours'],['Class grade','month','num','min',90,'%'],['Homework done','day','check'],['Sleep','day','num','min',8,'hours'],['Reading','day','num','min',20,'minutes'],['Exercise','day','num','min',30,'minutes'],['Studying','day','num','min',60,'minutes']];
 
 /* Saving: one write at a time per document, latest version wins */
-const want=new Map,busy=new Set,timers={};let failed=false;
+let sb=null,edits=0;const want=new Map,busy=new Set,timers={};let failed=false;
 function say(t){if($('save').textContent!==t)$('save').textContent=t}
-function status(){if(!base)return;say(failed?'Some changes are not saved yet. Trying again…':want.size||busy.size?'Saving…':window.claude?.use?'All changes saved':'All changes saved in this browser')}
-function put(c,id,data,wait=0){S[c].set(id,data);if(!base)return;const p=c+'/'+id;want.set(p,data);clearTimeout(timers[p]);timers[p]=setTimeout(()=>pump(p),wait);status()}
+function status(){if(!base)return;say(failed?'Some changes are not saved yet. Trying again…':want.size||busy.size?'Saving…':window.claude?.use?'All changes saved':sb?'All changes saved to your account':'All changes saved in this browser')}
+function put(c,id,data,wait=0){S[c].set(id,data);if(!base)return;edits++;const p=c+'/'+id;want.set(p,data);clearTimeout(timers[p]);timers[p]=setTimeout(()=>pump(p),wait);status()}
 async function pump(p){if(busy.has(p)||!want.has(p))return;busy.add(p);const d=want.get(p);
   try{await base(p).set(d);if(want.get(p)===d)want.delete(p);failed=false}
   catch(e){if(e&&e.code==='quota_exceeded'||e&&e.code==='invalid_argument'){busy.delete(p);base=null;say('This change could not be saved. Your account may not have permission to save here, or storage is full.');return}
@@ -268,7 +270,32 @@ function connectLocal(){
   base=p=>({set:async d=>{const[n,id]=p.split('/'),all=JSON.parse(localStorage.getItem(LK+n)||'{}');all[id]=d;localStorage.setItem(LK+n,JSON.stringify(all))}});
   addEventListener('storage',e=>{if(e.key?.startsWith(LK)&&!want.size){readLocal();render()}});
   ready=true;status();render()}
-async function connect(){const c=window.claude;if(!c?.use)return connectLocal();const [db,user]=c?.use?await Promise.all([c.use('db'),c.use('user')]):[];const id=db&&user?await user.id():null;
+/* With config.js filled in, everything is saved to the signed-in person's Supabase account */
+const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js',SRI='sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV';
+async function connectSupabase({url,key}){
+  await new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB;s.integrity=SRI;s.crossOrigin='anonymous';s.onload=ok;s.onerror=no;document.head.append(s)});
+  sb=window.supabase.createClient(url,key);const home=location.origin+location.pathname;let who=null,reset=false;
+  const ask=(on,t='')=>{reset=on;$('ah').textContent=on?'Choose a new password':'Sign in to LockIn';$('al').hidden=$('an').hidden=$('ar').hidden=on;$('ae').disabled=on;$('ap').autocomplete=on?'new-password':'current-password';$('ag').textContent=on?'Save password':'Sign in';$('am').textContent=t;if(!$('ad').open)$('ad').showModal()};
+  async function load(){const seen=edits,rows=[];
+    for(let i=0;;i+=1000){const{data,error}=await sb.from('entries').select('list,id,data').order('list').order('id').range(i,i+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
+    if(ready&&(edits!==seen||want.size||busy.size))return;
+    for(const n of C)S[n]=new Map(rows.filter(r=>r.list===n).map(r=>[r.id,r.data]))}
+  async function enter(id){if(who===id)return;who=id;$('ad').open&&!reset&&$('ad').close();$('si').hidden=true;$('so').hidden=false;say('Loading your planner…');
+    try{await load()}catch(e){who=null;$('si').hidden=false;$('so').hidden=true;say('Could not load your planner. Check that schema.sql was run in Supabase, then sign in again.');return}
+    base=p=>({set:async data=>{const[list,i]=p.split('/'),{error}=await sb.from('entries').upsert({user_id:id,list,id:i,data});if(error)throw{message:error.message}}});
+    ready=true;status();try{$('imp').hidden=localStorage.getItem(LK+'copied')||!C.some(n=>Object.keys(JSON.parse(localStorage.getItem(LK+n)||'{}')).length)}catch(e){}render()}
+  sb.auth.onAuthStateChange((ev,ses)=>setTimeout(()=>{if(ev==='PASSWORD_RECOVERY')ask(true);if(ses)enter(ses.user.id);else if(!who){$('si').hidden=false;say('Sign in to open your planner.');if(ev==='INITIAL_SESSION')ask(false)}},0));
+  $('si').onclick=()=>ask(false);
+  $('so').onclick=async()=>{flush();for(let i=0;i<20&&(want.size||busy.size);i++)await new Promise(r=>setTimeout(r,150));if(want.size||busy.size){toast('Some changes are not saved yet. Check your connection, then sign out.');return}await sb.auth.signOut({scope:'local'});location.reload()};
+  const run=async(f)=>{$('am').textContent='One moment…';try{const{data,error}=await f();if(error)throw error;return data||{}}catch(e){$('am').textContent=e.message||'That did not work. Try again.'}};
+  $('af').onsubmit=async e=>{e.preventDefault();const email=$('ae').value.trim(),password=$('ap').value;
+    if(reset){if(await run(()=>sb.auth.updateUser({password}))){reset=false;$('ap').value='';$('ad').close();toast('Password changed')}}
+    else if(await run(()=>sb.auth.signInWithPassword({email,password})))$('ap').value=''};
+  $('an').onclick=async()=>{if(!$('af').reportValidity())return;const d=await run(()=>sb.auth.signUp({email:$('ae').value.trim(),password:$('ap').value,options:{emailRedirectTo:home}}));if(d&&!d.session)$('am').textContent='Check your email for a link to confirm your account, then sign in.'};
+  $('ar').onclick=async()=>{if(!$('ae').reportValidity())return;if(await run(()=>sb.auth.resetPasswordForEmail($('ae').value.trim(),{redirectTo:home})))$('am').textContent='If that email has an account, a reset link is on its way.'};
+  $('imp').onclick=()=>{for(const n of C)for(const[i,d]of Object.entries(JSON.parse(localStorage.getItem(LK+n)||'{}')))if(!S[n].has(i))put(n,i,d);localStorage.setItem(LK+'copied','1');$('imp').hidden=true;render();toast('Copied. Anything already in your account was kept.')};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!want.size)load().then(render).catch(()=>{})})}
+async function connect(){const c=window.claude;if(!c?.use)return window.LOCKIN?.url&&window.LOCKIN?.key?connectSupabase(window.LOCKIN):connectLocal();const [db,user]=c?.use?await Promise.all([c.use('db'),c.use('user')]):[];const id=db&&user?await user.id():null;
   if(!id){ready=true;say('Try it out. Sign in to Claude to save what you enter.');render();return}
   const root='data/users/'+id+'/lists/',got=new Set;
   const slow=setTimeout(()=>say('Your planner is taking a while to load. Check your connection.'),10000);
