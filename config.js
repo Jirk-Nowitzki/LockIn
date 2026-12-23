@@ -2,6 +2,6 @@
 // Use only the PUBLISHABLE key (sb_publishable_...). Never put a secret key (sb_secret_...) here.
 // Leave both empty to save in the browser instead.
 window.LOCKIN = {
-  url: '*-lockin.jnichols7.workers.dev',
+  url: 'https://dhgfzcalcuelaleavdbd.supabase.co',
   key: 'sb_publishable_-xOYqwkPBdAMYeKglFcUiQ_2heCgpTc',
 };
