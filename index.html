@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LockIn</title>
-<meta name="description" content="A personal daily check-in, goal tracker and planner. A person moves day by day, sets a top three, logs daily goals such as screen time and builds streaks, runs a focus timer, adds plans and notes, writes a weekly review, and follows monthly goals such as class grades with a month calendar. Cream page with green accents, orange highlights, black cyber sigilism line art down the sides and light lettering. Also known as a habit tracker, planner, journal or bullet journal.">
+<meta name="description" content="A personal daily check-in, goal tracker and planner. A person moves day by day, sets a top three, logs daily goals such as screen time and builds streaks, runs a focus timer, adds plans and notes, writes a weekly review, and follows monthly goals such as class grades with a month calendar. Cream page with green accents, orange highlights and light lettering. Also known as a habit tracker, planner, journal or bullet journal.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500&display=swap">
 <style>
 /* Cream palette in both themes, as chosen by the owner */
@@ -18,12 +18,7 @@ button.go{background:var(--met);color:var(--on)}button.txt{background:none;paddi
 :focus-visible{outline:2px solid var(--met);outline-offset:2px}.soft{color:var(--soft)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* Cyber sigilism accents down both sides; they never take a tap or cover the content */
-.sig{position:fixed;top:0;bottom:0;left:0;width:17vh;background:url(sigil.svg) left center/auto 100% no-repeat;pointer-events:none;z-index:6}
-.sig+.sig{left:auto;right:0;transform:scaleX(-1)}
-@media(min-width:1000px){.in{max-width:min(1240px,100vw - 30vh)}}
-@media(max-width:999px){.sig{z-index:-1;width:90px;left:-64px}.sig+.sig{left:auto;right:-64px}}
-</style></head><body><div class="sig" aria-hidden="true"></div><div class="sig" aria-hidden="true"></div>
+</style></head><body>
 <style>
 #bar{position:sticky;top:0;z-index:5;background:var(--page);padding-block:16px 12px}
 #bar .in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:center}
