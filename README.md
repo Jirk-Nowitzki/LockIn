@@ -4,9 +4,9 @@ A daily check-in, goal tracker and planner in a single web page.
 
 - Top 3 for each day, daily goals with streaks, a mood and a note
 - Focus timer that adds its minutes to a goal
-- Plans for each day, a week strip and a month calendar
+- Month calendar at the top, with plans for each day
 - A Goals page with daily and monthly goals. Make your own monthly goals, for every month or just one, and see each goal month by month
-- Weekly review
+- Weekly review, which moves up under the calendar on Sundays
 
 ## Run it
 
