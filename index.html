@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LockIn</title>
-<meta name="description" content="A personal daily check-in, goal tracker and planner. A person moves day by day, sets a top three, logs daily goals such as screen time and builds streaks, runs a focus timer, adds plans and notes, writes a weekly review, and follows monthly goals such as class grades with a month calendar. Cream page with green accents, orange highlights and light lettering. Also known as a habit tracker, planner, journal or bullet journal.">
+<meta name="description" content="A personal daily check-in, goal tracker and planner. A person moves day by day, sets a top three, logs daily goals such as screen time and builds streaks, runs a focus timer, adds plans and notes, writes a weekly review, and has a Goals page that sorts goals into daily and monthly, with every month of the year. Cream page with green accents, orange highlights and light lettering. Also known as a habit tracker, planner, journal or bullet journal.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500&display=swap">
 <style>
 /* Cream palette in both themes, as chosen by the owner */
@@ -20,6 +20,9 @@ button.go{background:var(--met);color:var(--on)}button.txt{background:none;paddi
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
+#hd{display:flex;gap:10px 24px;align-items:center;flex-wrap:wrap;padding-block:14px 0}#hd nav{display:flex;gap:4px}
+#hd a,.tabs a{display:flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:400}#hd a[aria-current],.tabs a[aria-current]{background:var(--met);color:var(--on)}
+#hd .row{margin-inline-start:auto}
 #bar{position:sticky;top:0;z-index:5;background:var(--page);padding-block:16px 12px}
 #bar .in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:center}
 #rel{color:var(--mt);font-weight:400}#nd{background:var(--met);color:var(--on)}
@@ -32,9 +35,11 @@ button.go{background:var(--met);color:var(--on)}button.txt{background:none;paddi
 .meta{margin-block:12px 0}
 @media(max-width:560px){#wk{gap:4px}#bar button{padding-inline:12px}#bar .w{display:none}}
 </style>
-<div id="bar"><div class="in"><button id="pd" aria-label="Previous day">← <span class="w">Previous day</span></button><div><h1 id="dt"></h1><span id="rel"></span></div><button id="nd" aria-label="Next day"><span class="w">Next day</span> →</button></div></div>
+<header id="hd" class="in"><nav aria-label="Pages"><a href="#today" id="nt">Today</a><a href="#goals" id="ng">Goals</a></nav>
+<div class="row"><p id="save" class="soft" role="status">Loading your planner…</p><button id="imp" hidden>Copy this browser's entries to my account</button><button id="si" class="go" hidden>Sign in</button><button id="so" class="txt" hidden>Sign out</button></div></header>
+<div id="vt"><div id="bar"><div class="in"><button id="pd" aria-label="Previous day">← <span class="w">Previous day</span></button><div><h1 id="dt"></h1><span id="rel"></span></div><button id="nd" aria-label="Next day"><span class="w">Next day</span> →</button></div></div>
 <div class="in"><div id="wk" aria-label="This week"></div>
-<div class="row sp meta"><p id="save" class="soft" role="status">Loading your planner…</p><div class="row"><button id="today">Back to today</button><button id="imp" hidden>Copy this browser's entries to my account</button><button id="si" class="go" hidden>Sign in</button><button id="so" class="txt" hidden>Sign out</button></div></div></div>
+<div class="row meta"><button id="today">Back to today</button></div></div>
 <style>
 #fs{border:0;margin:0 auto;padding-block:16px 0;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:22px}
@@ -55,7 +60,7 @@ button.go{background:var(--met);color:var(--on)}button.txt{background:none;paddi
 textarea{min-height:120px;resize:vertical;display:block}
 @media(max-width:760px){#fs{grid-template-columns:minmax(0,1fr)}#fs.fut #side{order:-1}}
 </style>
-<main><fieldset id="fs" class="in" disabled>
+<div><fieldset id="fs" class="in" disabled>
 <section class="card"><div class="row sp"><h2 id="ch">Daily check-in</h2><button id="add">Add a goal</button></div><p id="sum" class="soft"></p>
 <div id="chg" class="tip" hidden></div><button id="sun" hidden>It's Sunday. Review last week →</button>
 <h3>Top 3</h3><div id="top"></div>
@@ -78,23 +83,37 @@ textarea{min-height:120px;resize:vertical;display:block}
 @media(max-width:560px){.ev{font-size:0;height:6px;width:6px;border-radius:50%;background:var(--ink);margin-inline:12px}#cal button{padding:4px}}
 </style>
 <section class="in" style="padding-top:40px"><div class="row sp"><h2 id="ttl">My month</h2><div class="row"><button id="prev" aria-label="Previous month">←</button><button id="next" aria-label="Next month">→</button></div></div>
-<div id="cal" aria-label="Month calendar"></div><p class="soft" style="margin-top:8px;font-size:15px">Tap a day to open it. Green bars are goals met, orange are missed. A green corner means the day has a note.</p></section></main>
+<div id="cal" aria-label="Month calendar"></div><p class="soft" style="margin-top:8px;font-size:15px">Tap a day to open it. Green bars are goals met, orange are missed. A green corner means the day has a note.</p></section></div>
 <style>
-#mo{background:var(--tint);margin-top:40px;padding-block:32px 44px}#mo button:not(.nm):not(.ck){background:var(--bg)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 48px}
-.bar{grid-column:1/3;height:8px;border-radius:4px;background:var(--bg);overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:var(--met)}.x .bar span{background:var(--miss)}
+.bar{grid-column:1/3;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:var(--met)}.x .bar span{background:var(--miss)}
 .hs{padding:12px 0}.hs p{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.ch{display:flex;gap:2px;height:64px;align-items:flex-end;position:relative;border-bottom:1.5px solid var(--line);margin-top:6px}
 .ch span{flex:1;border-radius:3px 3px 0 0;background:var(--met)}.ch .x{background:var(--miss)}.ch .o{background:none}.ch hr{position:absolute;inset-inline:0;margin:0;border:0;border-top:1.5px dashed var(--ink);opacity:.55}
 #res button{display:block;width:100%;text-align:start;background:none;border-bottom:1.5px solid var(--line);border-radius:0;padding-inline:0;overflow-wrap:anywhere}
 </style>
-<section id="mo"><div class="in"><h2 id="mt"></h2><div class="two"><div><h3>Monthly goals</h3><fieldset id="fm" disabled style="border:0;padding:0;margin:0"><div id="mg"></div></fieldset></div><div><h3>Daily goals so far</h3><div id="hs"></div></div></div></div></section>
 <style>
 #rv .hb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0}#rv .hb .bar{background:var(--line)}#rv textarea{min-height:90px}#rh{font-size:21px;margin:10px 0 6px}
 </style>
 <section class="in" id="rv" style="padding-top:40px;scroll-margin-top:96px"><div class="row sp"><div><h2>Weekly review</h2><p id="rr" class="soft"></p></div><div class="row"><button id="rp" aria-label="Previous week">←</button><button id="rn" aria-label="Next week">→</button></div></div>
 <div class="two card" style="margin-top:14px"><div><p id="rh"></p><div id="rb"></div><p id="rx" class="soft" style="margin-top:8px"></p></div>
 <fieldset id="fr" disabled style="border:0;padding:0;margin:0"><h3 style="margin-top:8px"><label for="r1">What got in the way?</label></h3><textarea id="r1" maxlength="5000"></textarea><h3><label for="r2">One thing to change next week</label></h3><textarea id="r2" maxlength="500" placeholder="This shows on every check-in next week"></textarea></fieldset></div></section>
-<section class="in" style="padding-block:32px 56px"><h2><label for="q">Find a note or plan</label></h2><input id="q" type="search" placeholder="Search every day" style="margin-top:12px;max-width:520px"><div id="res"></div></section>
+<section class="in" style="padding-block:32px 56px"><h2><label for="q">Find a note or plan</label></h2><input id="q" type="search" placeholder="Search every day" style="margin-top:12px;max-width:520px"><div id="res"></div></section></div>
+<style>
+#vg{padding-block:28px 64px}#vg h1{margin-bottom:16px}.tabs{display:inline-flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:4px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 12px}
+#dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px}#dl .hs{padding:18px 22px}#dl .hd2{display:flex;justify-content:space-between;gap:10px;align-items:center}#dl strong{font-size:20px;overflow-wrap:anywhere}#dl .hd2 button{flex:none}
+#ms{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}#ms button{display:grid;justify-items:center;padding:10px 2px;border:1px solid var(--line);background:var(--bg);border-radius:14px}#ms small{font-size:14px;color:var(--soft);min-height:21px}
+#ms button[aria-pressed=true]{background:var(--tint);border-color:var(--met)}#ms .cur{background:var(--miss);border-radius:8px;padding:0 8px}
+#mp{margin-top:16px}#yt{border-collapse:collapse;width:100%;min-width:860px;font-size:15px}#yt th{font-weight:400;padding:10px 6px;text-align:center}#yt th:first-child{text-align:start;min-width:150px;max-width:220px;overflow-wrap:anywhere}#yt td{text-align:center;padding:10px 6px;border-top:1px solid var(--line);white-space:nowrap}#yt tbody th{border-top:1px solid var(--line)}
+#yt td span{display:inline-block;min-width:36px;padding:3px 7px;border-radius:9px}#yt .y{background:var(--met);color:var(--on)}#yt .x{background:#fbd9b0}
+.scroll{overflow-x:auto}
+@media(max-width:820px){#ms{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:420px){#ms{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<main id="vg" class="in" hidden><h1>Goals</h1><nav class="tabs" aria-label="Kinds of goals"><a href="#goals" id="td">Daily</a><a href="#monthly-goals" id="tm2">Monthly</a></nav>
+<section id="gd2"><div class="hd"><h2 id="dh"></h2><div class="row"><button id="hp" aria-label="Previous month">←</button><button id="hn" aria-label="Next month">→</button><button id="ad1" class="go">Add a daily goal</button></div></div><div id="hs"></div></section>
+<section id="gm2" hidden><div class="hd"><h2 id="yh"></h2><div class="row"><button id="yp" aria-label="Previous year">←</button><button id="yn" aria-label="Next year">→</button><button id="ad2" class="go">Make a monthly goal</button></div></div><div id="ms" aria-label="Months"></div>
+<div id="mp" class="card"><h2 id="mt"></h2><p id="mc" class="soft"></p><fieldset id="fm" disabled style="border:0;padding:0;margin:10px 0 0"><div id="mg"></div></fieldset></div>
+<div id="yw"><div class="hd"><h2>Every goal, month by month</h2></div><div class="card scroll" tabindex="0"><table id="yt"></table></div><p class="soft" style="margin-top:8px;font-size:15px">Green is met, orange is not met. A dash means nothing is logged yet.</p></div></section></main>
 <style>
 dialog{border:0;border-radius:20px;padding:22px;width:min(460px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#24372a99}
 #gf{display:grid;gap:12px;margin-top:12px}#gf label,#af label{display:grid;gap:4px}#ps{gap:6px;margin-top:12px}#ps button{padding:6px 12px}
@@ -106,6 +125,8 @@ dialog{border:0;border-radius:20px;padding:22px;width:min(460px,calc(100vw - 24p
 <label>How often<select id="gp"><option value="day">Every day</option><option value="month">Every month</option></select></label>
 <label>How you track it<select id="gk"><option value="num">A number</option><option value="check">Done or not done</option></select></label>
 <div id="tar"><label>Aim for<select id="gd"><option value="min">At least</option><option value="max">At most</option></select></label><label>Target<input id="gt" type="number" min="0" step="any" inputmode="decimal"></label><label>Unit<input id="gu" maxlength="12" placeholder="hours"></label></div>
+<label id="bl">Each tap of + adds<input id="gb" type="number" min="0" step="any" inputmode="decimal" placeholder="Automatic"></label>
+<label id="ol">Which months<select id="go"></select></label>
 <div class="row"><button class="go">Save goal</button><button type="button" id="gc">Cancel</button><button type="button" id="gx" class="txt">Remove goal</button></div></form></dialog>
 <dialog id="ad" aria-labelledby="ah"><h2 id="ah">Sign in to LockIn</h2><form id="af" style="display:grid;gap:12px;margin-top:12px"><label id="al">Email<input id="ae" type="email" required autocomplete="email"></label><label>Password<input id="ap" type="password" required minlength="8" autocomplete="current-password"></label><p id="am" role="status"></p><div class="row"><button id="ag" class="go">Sign in</button><button type="button" id="an">Create account</button><button type="button" id="ar" class="txt">Forgot password</button></div></form></dialog>
 <div id="toast" role="status" hidden><span id="tm"></span><button id="tu">Undo</button></div>
@@ -117,8 +138,8 @@ const p2=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+p2(d.getMonth()
 const date=k=>{const[y,m,d]=k.split('-');return new Date(+y,m-1,+(d||1))},fmt=(k,o)=>date(k).toLocaleDateString(undefined,o);
 const S={goals:new Map,days:new Map,months:new Map,events:new Map,reviews:new Map},C=Object.keys(S);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-let sel=now(),ym=sel.slice(0,7),base=null,ready=false,editE=null,editG=null,undo=null,tt;
-const PRE=[['Screen time','day','num','max',2,'hours'],['Class grade','month','num','min',90,'%'],['Homework done','day','check'],['Sleep','day','num','min',8,'hours'],['Reading','day','num','min',20,'minutes'],['Exercise','day','num','min',30,'minutes'],['Studying','day','num','min',60,'minutes']];
+let sel=now(),ym=sel.slice(0,7),gm=ym,base=null,ready=false,editE=null,editG=null,undo=null,tt;
+const PRE=[['Screen time','day','num','max',2,'hours'],['Class grade','month','num','min',90,'%'],['Homework done','day','check'],['Sleep','day','num','min',8,'hours'],['Reading','day','num','min',20,'minutes'],['Exercise','day','num','min',30,'minutes'],['Studying','day','num','min',60,'minutes'],['Books finished','month','num','min',2,'books'],['Workouts','month','num','min',12,'workouts'],['Money saved','month','num','min',50,'dollars','',10],['Big project done','month','check']];
 
 /* Saving: one write at a time per document, latest version wins */
 let sb=null,edits=0;const want=new Map,busy=new Set,timers={};let failed=false;
@@ -135,10 +156,12 @@ addEventListener('pagehide',flush);document.addEventListener('visibilitychange',
 
 /* Goal logic */
 const goals=per=>[...S.goals].map(([id,g])=>({id,...g})).filter(g=>g.per===per&&!g.gone).sort((a,b)=>a.at-b.at);
+// Monthly goals run every month unless they are set for only one
+const inMonth=m=>goals('month').filter(g=>!g.only||g.only===m);
 const met=(g,v)=>v==null?null:g.kind==='check'?v>=1:g.dir==='max'?v<=g.target:v>=g.target;
 const cls=m=>m==null?'':m?'y':'x',num=v=>+(+v).toFixed(2),u=g=>g.unit==='%'?'%':g.unit?' '+g.unit:'';
 const aim=g=>g.kind==='check'?'Done or not done':(g.dir==='max'?'At most ':'At least ')+num(g.target)+u(g);
-const step=g=>/^(h|hr|hrs|hour|hours)$/i.test(g.unit||'')?.5:/^min/i.test(g.unit||'')?5:1;
+const step=g=>g.by>0?g.by:/^(h|hr|hrs|hour|hours)$/i.test(g.unit||'')?.5:/^min/i.test(g.unit||'')?5:1;
 const val=(c,k,id)=>S[c].get(k)?.vals?.[id];
 function setVal(c,k,id,v,wait){const d=S[c].get(k)||{},vals={...d.vals};if(v==null||isNaN(v))delete vals[id];else vals[id]=v;put(c,k,{...d,vals},wait)}
 const evs=k=>[...S.events].map(([id,e])=>({id,...e})).filter(e=>e.date===k&&!e.gone).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
@@ -160,7 +183,7 @@ function checkin(){const t=now(),fut=sel>t,D=S.days.get(sel),dg=goals('day'),n=d
   fill($('md'),MOOD.map((m,i)=>`<button type="button" id="q${i}" data-m="${i+1}" aria-pressed="${D?.mood===i+1}">${m}</button>`).join(''))}
 function fill(el,html){const a=document.activeElement;if(el.contains(a)&&a.matches('input'))return;const id=el.contains(a)&&a.id;el.innerHTML=html;if(id&&$(id))$(id).focus({preventScroll:true})}
 function goalRow(g,c,k){const v=val(c,k,g.id),m=met(g,v),i=c[0]+g.id;let txt=aim(g),bar='';
-  if(c==='months'){const d=date(k);d.setMonth(d.getMonth()-1);const l=val('months',key(d).slice(0,7),g.id);if(l!=null&&g.kind!=='check')txt+=', last month '+num(l)+u(g);
+  if(c==='months'){if(g.only)txt+=', this month only';const d=date(k);d.setMonth(d.getMonth()-1);const l=val('months',key(d).slice(0,7),g.id);if(l!=null&&g.kind!=='check')txt+=', last month '+num(l)+u(g);
     if(g.kind!=='check')bar=`<div class="bar"><span style="width:${v==null?0:Math.min(100,g.target?v/g.target*100:100)}%"></span></div>`}
   if(m!=null&&g.kind!=='check')txt=(m?'Goal met. ':g.dir==='max'?'Over the limit. ':'Not there yet. ')+txt;
   const sk=c==='days'&&k<=now()?streak(g):{s:0};if(sk.s>1&&sk.used)txt+='. Free miss used this week';
@@ -204,22 +227,27 @@ function calendar(){const f=date(ym),n=new Date(f.getFullYear(),f.getMonth()+1,0
   for(let d=1;d<=n;d++){const k=ym+'-'+p2(d),D=S.days.get(k),e=evs(k),any=dg.some(g=>D?.vals?.[g.id]!=null),ok=dg.filter(g=>met(g,D?.vals?.[g.id])).length;
     h+=`<button id="d${k}" data-k="${k}" class="${k===t?'now':''}" aria-pressed="${k===sel}" aria-label="${esc(fmt(k,{weekday:'long',month:'long',day:'numeric'})+(e.length?', '+e.length+' plans':'')+(any?`, ${ok} of ${dg.length} goals met`:'')+(D?.note?', has a note':''))}"><span class="n">${d}</span>${D?.note?'<span class="nt"></span>':''}${e.slice(0,2).map(x=>`<span class="ev">${esc(x.title)}</span>`).join('')}${segs(D,dg)}</button>`}
   h+='<i></i>'.repeat((7-(f.getDay()+n)%7)%7);fill($('cal'),h)}
-function history(){const f=date(ym),n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate();
-  $('hs').innerHTML=goals('day').map(g=>{const v=Array.from({length:n},(_,i)=>val('days',ym+'-'+p2(i+1),g.id)),l=v.filter(x=>x!=null),ck=g.kind==='check',top=Math.max(ck?1:g.target*1.25,...l,.01);
-    const s=streak(g).s;
+function history(){const f=date(gm),n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate();$('dh').textContent=fmt(gm,{month:'long',year:'numeric'});
+  fill($('hs'),goals('day').length?'<div id="dl">'+goals('day').map(g=>{const v=Array.from({length:n},(_,i)=>val('days',gm+'-'+p2(i+1),g.id)),l=v.filter(x=>x!=null),ck=g.kind==='check',top=Math.max(ck?1:g.target*1.25,...l,.01),s=streak(g).s;
     const avg=l.length?num((l.reduce((a,b)=>a+b,0)/l.length).toFixed(1)):0;
-    return `<div class="hs"><p><strong>${esc(g.name)}</strong><span class="soft">${l.length?`Met ${l.filter(x=>met(g,x)).length} of ${l.length} days${ck?'':esc(', average '+avg+u(g))}`:'Nothing logged this month'}${s>1?`, ${s}-day streak`:''}</span></p><div class="ch" aria-hidden="true">${v.map((x,i)=>`<span class="${x==null?'o':cls(met(g,x))}" title="${i+1}: ${x==null?'':num(x)}" style="height:${x==null?0:Math.max(5,x/top*100)}%"></span>`).join('')}${ck?'':`<hr style="bottom:${g.target/top*100}%">`}</div></div>`}).join('')||'<p class="soft">Your daily goals get a chart here once you add one.</p>'}
+    return `<div class="hs card"><div class="hd2"><strong>${esc(g.name)}</strong><button id="h${esc(g.id)}" data-g="${esc(g.id)}" aria-label="Edit ${esc(g.name)}">Edit</button></div><p class="soft"><span>${esc(aim(g))}</span>${s>1?`<span class="sk">${s}-day streak</span>`:''}</p><div class="ch" aria-hidden="true">${v.map((x,i)=>`<span class="${x==null?'o':cls(met(g,x))}" title="${i+1}: ${x==null?'':num(x)}" style="height:${x==null?0:Math.max(5,x/top*100)}%"></span>`).join('')}${ck?'':`<hr style="bottom:${g.target/top*100}%">`}</div><p style="margin-top:8px">${l.length?`Met ${l.filter(x=>met(g,x)).length} of ${l.length} days${ck?'':esc(', average '+avg+u(g))}`:'Nothing logged this month'}</p></div>`}).join('')+'</div>'
+    :`<div class="card"><p>${ready?'No daily goals yet. Add one, then log it each day on the Today page.':'Loading…'}</p></div>`)}
+function monthly(){const y=gm.slice(0,4),t=now().slice(0,7),ks=Array.from({length:12},(_,i)=>y+'-'+p2(i+1)),L=inMonth(gm),done=(m,l)=>l.filter(g=>met(g,val('months',m,g.id))).length;
+  $('yh').textContent=y;$('mt').textContent=fmt(gm,{month:'long',year:'numeric'});$('mc').textContent=L.length?`${done(gm,L)} of ${L.length} goals met`:'';
+  fill($('ms'),ks.map(m=>{const l=inMonth(m);return `<button id="o${m}" data-m="${m}" aria-pressed="${m===gm}" aria-label="${esc(fmt(m,{month:'long',year:'numeric'}))}, ${done(m,l)} of ${l.length} goals met"><span class="${m===t?'cur':''}">${esc(fmt(m,{month:'short'}))}</span><small>${l.length?done(m,l)+' of '+l.length:''}</small></button>`}).join(''));
+  const G=goals('month').filter(g=>!g.only||g.only.slice(0,4)===y);$('yw').hidden=!G.length;
+  $('yt').innerHTML='<thead><tr><th scope="col">Goal</th>'+ks.map(m=>`<th scope="col">${esc(fmt(m,{month:'short'}))}</th>`).join('')+'</tr></thead><tbody>'+G.map(g=>`<tr><th scope="row">${esc(g.name)}</th>${ks.map(m=>{if(g.only&&g.only!==m)return '<td></td>';const v=val('months',m,g.id),c=met(g,v);return `<td><span class="${cls(c)}">${v==null?'–':g.kind==='check'?(c?'Done':'No'):num(v)+(g.unit==='%'?'%':'')}</span></td>`}).join('')}</tr>`).join('')+'</tbody>'}
 function search(){const q=$('q').value.trim().toLowerCase();if(!q){$('res').innerHTML='';return}
   const r=[...[...S.days].filter(([,d])=>d.note?.toLowerCase().includes(q)).map(([k,d])=>{const i=Math.max(0,d.note.toLowerCase().indexOf(q)-30);return[k,d.note.slice(i,i+110)]}),...[...S.events.values()].filter(e=>!e.gone&&e.title.toLowerCase().includes(q)).map(e=>[e.date,e.title])].sort((a,b)=>b[0].localeCompare(a[0])).slice(0,50);
   $('res').innerHTML=r.map(([k,t])=>`<button data-k="${esc(k)}"><strong>${esc(fmt(k,{month:'short',day:'numeric',year:'numeric'}))}</strong> ${esc(t)}</button>`).join('')||'<p class="soft" style="margin-top:12px">No matches.</p>'}
 function render(){$('fs').disabled=$('fm').disabled=$('add').disabled=!ready;
-  $('ttl').textContent=fmt(ym,{month:'long',year:'numeric'});$('mt').textContent=fmt(ym,{month:'long'})+' goals';$('dt').textContent=fmt(sel,{weekday:'long',month:'long',day:'numeric'});
+  $('ttl').textContent=fmt(ym,{month:'long',year:'numeric'});$('ad1').disabled=$('ad2').disabled=!ready;$('dt').textContent=fmt(sel,{weekday:'long',month:'long',day:'numeric'});
   $('fr').disabled=!ready;week();checkin();top3();timer();review();calendar();const none=t=>ready?`<p class="soft">${t}</p>`:'<p class="soft">Loading…</p>';
   fill($('dg'),goals('day').map(g=>goalRow(g,'days',sel)).join('')||none('No daily goals yet. Pick one to start:')+(ready?'<div class="row" style="margin-top:8px"><button data-pre="0">Screen time</button><button data-pre="2">Homework done</button><button data-pre="3">Sleep</button></div>':''));
-  fill($('mg'),goals('month').map(g=>goalRow(g,'months',ym)).join('')||none('No monthly goals yet. Add one for each class to follow your grades.')+(ready?'<div class="row" style="margin-top:8px"><button data-pre="1">Class grade</button></div>':''));
+  fill($('mg'),inMonth(gm).map(g=>goalRow(g,'months',gm)).join('')||none('No goals for this month yet. Make your own, or start from an idea:')+(ready?'<div class="row" style="margin-top:8px">'+PRE.map((p,i)=>p[1]==='month'?`<button data-pre="${i}">${p[0]}</button>`:'').join('')+'</div>':''));
   fill($('pl'),evs(sel).map(e=>`<div class="e"><button class="nm" id="e${esc(e.id)}" data-e="${esc(e.id)}" title="Edit plan"><strong>${esc(tm(e.time))}</strong> ${esc(e.title)}</button><button class="txt" data-x="${esc(e.id)}" aria-label="Remove ${esc(e.title)}">Remove</button></div>`).join(''));
   if(document.activeElement!==$('note')){const t=S.days.get(sel)?.note||'';if($('note').value!==t)$('note').value=t}
-  $('pb').textContent=editE?'Save':'Add';history();search()}
+  $('pb').textContent=editE?'Save':'Add';history();monthly();search()}
 
 /* Actions */
 function savePlan(){const t=$('pt').value.trim();if(!t)return false;put('events',editE||uid(),{date:sel,time:$('ph').value,title:t});editE=null;$('pf').reset();return true}
@@ -236,19 +264,30 @@ $('q').oninput=search;
 $('note').oninput=()=>{put('days',sel,{...S.days.get(sel),note:$('note').value},700);calendar()};
 for(const id of['dg','mg']){const el=$(id);
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pre){open(null,PRE[b.dataset.pre]);return}
-    const r=b.closest('.g'),g=r&&S.goals.get(r.dataset.g);if(!g)return;const c=r.dataset.c,k=c==='days'?sel:ym,v=val(c,k,r.dataset.g),a=b.dataset.a;
+    const r=b.closest('.g'),g=r&&S.goals.get(r.dataset.g);if(!g)return;const c=r.dataset.c,k=c==='days'?sel:gm,v=val(c,k,r.dataset.g),a=b.dataset.a;
     if(a==='edit')return open(r.dataset.g);if(a==='check')setVal(c,k,r.dataset.g,v>=1?0:1);else setVal(c,k,r.dataset.g,Math.max(0,num((v||0)+(a==='+'?1:-1)*step(g))),400);render()};
-  el.oninput=e=>{const r=e.target.closest('.g');if(!r)return;const c=r.dataset.c,k=c==='days'?sel:ym,s=e.target.value;if(+s<0)return;setVal(c,k,r.dataset.g,s===''?null:+s,600);r.className='g '+cls(met(S.goals.get(r.dataset.g),s===''?null:+s));week();checkin();calendar();history();review()};
+  el.oninput=e=>{const r=e.target.closest('.g');if(!r)return;const c=r.dataset.c,k=c==='days'?sel:gm,s=e.target.value;if(+s<0)return;setVal(c,k,r.dataset.g,s===''?null:+s,600);r.className='g '+cls(met(S.goals.get(r.dataset.g),s===''?null:+s));week();checkin();calendar();history();monthly();review()};
   el.addEventListener('focusout',e=>{if(e.target.matches('input'))setTimeout(render,150)})}
 $('pf').onsubmit=e=>{e.preventDefault();savePlan();render();$('pt').focus()};
 $('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.e||b.dataset.x,ev=S.events.get(id);if(!ev)return;
   if(b.dataset.e){editE=id;$('ph').value=ev.time||'';$('pt').value=ev.title;render();$('pt').focus()}else{if(editE===id){editE=null;$('pf').reset()}put('events',id,{...ev,gone:true});render();toast('Plan removed',()=>put('events',id,ev))}};
-const kind=()=>{$('tar').hidden=$('gk').value==='check';$('gt').required=!$('tar').hidden};$('gk').onchange=kind;
-function form(n='',p='day',k='num',d='min',t='',un=''){$('gn').value=n;$('gp').value=p;$('gk').value=k;$('gd').value=d;$('gt').value=t;$('gu').value=un;kind()}
-function open(id,pre){editG=id;const g=id&&S.goals.get(id);$('gh').textContent=g?'Edit goal':'Add a goal';$('ps').hidden=!!g;$('gx').hidden=!g;$('gp').disabled=$('gk').disabled=!!g;g?form(g.name,g.per,g.kind,g.dir,g.target,g.unit):form(...(pre||[]));if(!$('dlg').open)$('dlg').showModal()}
-$('ps').innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');$('ps').onclick=e=>{const b=e.target.closest('button');if(b){form(...PRE[b.dataset.i]);$('gn').select()}};
-$('add').onclick=()=>open(null);$('gc').onclick=()=>$('dlg').close();
-$('gf').onsubmit=e=>{e.preventDefault();const n=$('gn').value.trim();if(!n)return;put('goals',editG||uid(),{...(editG?S.goals.get(editG):{at:Date.now()}),name:n,per:$('gp').value,kind:$('gk').value,dir:$('gd').value,target:+$('gt').value||0,unit:$('gu').value.trim()});$('dlg').close();render()};
+const kind=()=>{const c=$('gk').value==='check',m=$('gp').value==='month';$('tar').hidden=$('bl').hidden=c;$('gt').required=!c;$('ol').hidden=!m;$('gh').textContent=(editG?'Edit ':'Make a ')+(m?'monthly':'daily')+' goal';$('gn').placeholder=m?'Name it anything, like Read 3 books':'Name it anything, like Drink water';
+  $('ps').innerHTML=PRE.map((p,i)=>p[1]===$('gp').value?`<button type="button" data-i="${i}">${p[0]}</button>`:'').join('')};$('gk').onchange=$('gp').onchange=kind;
+function form(n='',p='day',k='num',d='min',t='',un='',only='',by=''){$('gn').value=n;$('gp').value=p;$('gk').value=k;$('gd').value=d;$('gt').value=t;$('gu').value=un;$('gb').value=by||'';
+  const ms=Array.from({length:12},(_,i)=>gm.slice(0,4)+'-'+p2(i+1));if(only&&!ms.includes(only))ms.unshift(only);
+  $('go').innerHTML='<option value="">Every month</option>'+ms.map(m=>`<option value="${esc(m)}">Only ${esc(fmt(m,{month:'long',year:'numeric'}))}</option>`).join('');$('go').value=only;kind()}
+function open(id,pre){editG=id;const g=id&&S.goals.get(id);$('ps').hidden=!!g;$('gx').hidden=!g;$('gp').disabled=$('gk').disabled=!!g;g?form(g.name,g.per,g.kind,g.dir,g.target,g.unit,g.only,g.by):form(...(pre||[]));if(!$('dlg').open)$('dlg').showModal()}
+$('ps').onclick=e=>{const b=e.target.closest('button');if(b){const only=$('go').value,p=[...PRE[b.dataset.i]];p[6]=only;form(...p);$('gn').select()}};
+$('add').onclick=$('ad1').onclick=()=>open(null);$('ad2').onclick=()=>open(null,['','month']);$('gc').onclick=()=>$('dlg').close();
+$('gf').onsubmit=e=>{e.preventDefault();const n=$('gn').value.trim();if(!n)return;const m=$('gp').value==='month';put('goals',editG||uid(),{...(editG?S.goals.get(editG):{at:Date.now()}),name:n,per:$('gp').value,kind:$('gk').value,dir:$('gd').value,target:+$('gt').value||0,unit:$('gu').value.trim(),by:+$('gb').value||0,only:m?$('go').value:''});$('dlg').close();
+  if(m&&$('go').value)gm=$('go').value;render()};
+/* Goals page */
+$('hs').onclick=e=>{const b=e.target.closest('[data-g]');if(b)open(b.dataset.g)};
+$('ms').onclick=e=>{const b=e.target.closest('[data-m]');if(b){gm=b.dataset.m;render()}};
+const turn=n=>{const d=date(gm);d.setMonth(d.getMonth()+n);gm=key(d).slice(0,7);render()};$('hp').onclick=()=>turn(-1);$('hn').onclick=()=>turn(1);$('yp').onclick=()=>turn(-12);$('yn').onclick=()=>turn(12);
+function route(e){const h=location.hash;if(e&&!['','#today','#goals','#monthly-goals'].includes(h))return;const m=h==='#monthly-goals',g=m||h==='#goals',on=(i,c)=>c?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
+  $('vt').hidden=g;$('vg').hidden=!g;$('gd2').hidden=m;$('gm2').hidden=!m;on('nt',!g);on('ng',g);on('td',g&&!m);on('tm2',m);if(e)scrollTo({top:0})}
+addEventListener('hashchange',route);route();
 $('gx').onclick=()=>{const id=editG,g=S.goals.get(id);put('goals',id,{...g,gone:true});$('dlg').close();render();toast('Goal removed',()=>put('goals',id,g))};
 
 $('top').innerHTML=[0,1,2].map(i=>`<div class="t3"><button type="button" id="tb${i}" data-i="${i}" aria-label="Done, item ${i+1}"></button><input id="ti${i}" data-i="${i}" maxlength="120" aria-label="Top 3, item ${i+1}" placeholder="${['Most important thing','Second','Third'][i]}"></div>`).join('');
@@ -307,7 +346,7 @@ function start(d){d=d||{};T=load();rw=d.rw||null;mins=d.mins||25;if(d.sel){sel=d
   if(d.f){open(null);form(...d.f);if(d.editG){editG=d.editG;$('gh').textContent='Edit goal';$('ps').hidden=true;$('gx').hidden=false;$('gp').disabled=$('gk').disabled=true}}
   connect().catch(()=>say('Your planner could not load. Reopen the page to try again.'))}
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>{flush();return{sel,ym,rw,mins,editE,editG,plan:[$('ph').value,$('pt').value],f:$('dlg').open?['gn','gp','gk','gd','gt','gu'].map(i=>$(i).value):null}});
+hot?.snapshot?.(()=>{flush();return{sel,ym,rw,mins,editE,editG,plan:[$('ph').value,$('pt').value],f:$('dlg').open?['gn','gp','gk','gd','gt','gu','go','gb'].map(i=>$(i).value):null}});
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
